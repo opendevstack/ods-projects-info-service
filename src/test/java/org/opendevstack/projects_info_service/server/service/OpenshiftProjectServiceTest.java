@@ -2,7 +2,7 @@ package org.opendevstack.projects_info_service.server.service;
 
 import org.opendevstack.projects_info_service.configuration.OpenshiftClusterConfiguration;
 import org.opendevstack.projects_info_service.server.model.Metadata;
-import org.opendevstack.projects_info_service.server.model.OpenshiftProjectCluster;
+import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
 import org.opendevstack.projects_info_service.server.model.Project;
 import org.opendevstack.projects_info_service.server.model.ProjectList;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,11 +95,11 @@ public class OpenshiftProjectServiceTest {
         )).thenReturn(responseEntity);
 
         // Execute
-        List<OpenshiftProjectCluster> result = openshiftProjectService.fetchProjects();
+        List<ProjectClusterInformation> result = openshiftProjectService.fetchProjects();
 
         // Verify
         assertEquals(2, result.size()); // One for each cluster
-        OpenshiftProjectCluster projectCluster = result.getFirst();
+        ProjectClusterInformation projectCluster = result.getFirst();
         assertEquals("MYAPP", projectCluster.getProject());
         // Cluster name should be either "cluster1" or "cluster2"
         assertTrue(List.of("cluster1", "cluster2").contains(projectCluster.getCluster()));
@@ -130,7 +130,7 @@ public class OpenshiftProjectServiceTest {
         ))
                 .thenReturn(responseEntity);
 
-        List<OpenshiftProjectCluster> result = openshiftProjectService.fetchProjects();
+        List<ProjectClusterInformation> result = openshiftProjectService.fetchProjects();
 
         assertEquals(4, result.size());
         result.forEach(projectCluster ->

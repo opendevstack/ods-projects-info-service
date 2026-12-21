@@ -9,7 +9,7 @@ import org.opendevstack.projects_info_service.server.dto.Link;
 import org.opendevstack.projects_info_service.server.dto.ProjectInfo;
 import org.opendevstack.projects_info_service.server.dto.ProjectPlatforms;
 import org.opendevstack.projects_info_service.server.dto.Section;
-import org.opendevstack.projects_info_service.server.model.OpenshiftProjectCluster;
+import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
 import org.opendevstack.projects_info_service.server.model.PlatformsWithTitle;
 import org.opendevstack.projects_info_service.server.security.GroupValidatorService;
 import org.opendevstack.projects_info_service.server.service.EdpProjectsService;
@@ -142,7 +142,7 @@ public class ProjectsFacade {
         if (!edpProjectsInfo.isEmpty()) {
             mergedClusters.addAll(
                     edpProjectsInfo.stream()
-                            .map(OpenshiftProjectCluster::getCluster)
+                            .map(ProjectClusterInformation::getCluster)
                             .filter(StringUtils::isNotBlank)
                             .toList()
             );

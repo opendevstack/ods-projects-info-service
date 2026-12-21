@@ -1,9 +1,9 @@
 package org.opendevstack.projects_info_service.server.model;
 
-public class OpenshiftProjectClusterMother {
+public class ProjectClusterInformationMother {
 
-    public static OpenshiftProjectCluster of() {
-        return OpenshiftProjectCluster.builder()
+    public static ProjectClusterInformation of() {
+        return ProjectClusterInformation.builder()
                 .project("mother-project-key")
                 .cluster("eu")
                 .build();

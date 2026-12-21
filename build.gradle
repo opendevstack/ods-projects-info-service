@@ -176,7 +176,7 @@ openApiGenerate {
     ]
 }
 
-tasks.register("openApiGenerateOdsApiApiProjectClient", GenerateTask) {
+tasks.register("openApiGenerateOdsApiApiProjectV1Client", GenerateTask) {
     generatorName = "java"
     outputDir = "$projectDir/target/generated-sources/openapi-client-ods-api-api-project"
     inputSpec = "$projectDir/openapi/ods-api-service-api-project-v1-v0.0.1.yaml"
@@ -208,11 +208,44 @@ tasks.register("openApiGenerateOdsApiApiProjectClient", GenerateTask) {
     ]
 }
 
+tasks.register("openApiGenerateOdsApiApiProjectV0Client", GenerateTask) {
+    generatorName = "java"
+    outputDir = "$projectDir/target/generated-sources/openapi-client-ods-api-api-project-v0"
+    inputSpec = "$projectDir/openapi/ods-api-service-api-project-v0.0.1.yaml"
+    library = "resttemplate"
+
+    globalProperties = [
+            generateAliasAsModel: "true",
+            apiDocs             : "true",
+            modelDocs           : "true",
+            apiTests            : "false",
+            modelTests          : "false"
+    ]
+
+    additionalProperties = [
+            serializableModel             : "true",
+            useJakartaEe                  : "true",
+            java8                         : "true",
+            groupId                       : "ods_api_service_api_project_v0",
+            artifactId                    : "ods-api-service-api-project-v0-client",
+            artifactVersion               : "0.0.0-SNAPSHOT",
+            invokerPackage                : "org.opendevstack.projects_info_service.client.ods_api_service.api_project_v0",
+            apiPackage                    : "org.opendevstack.projects_info_service.client.ods_api_service.api_project_v0.api",
+            modelPackage                  : "org.opendevstack.projects_info_service.client.ods_api_service.api_project_v0.model",
+            additionalModelTypeAnnotations: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)",
+            generateBuilders              : "true",
+            generateClientAsBean          : "true",
+            useSingleRequestParameter     : "true",
+            hideGenerationTimestamp       : "true"
+    ]
+}
+
 // Ensure code generation runs before Java compilation
 tasks.named("compileJava") {
     dependsOn(
             tasks.named("openApiGenerate"),
-            tasks.named("openApiGenerateOdsApiApiProjectClient")
+            tasks.named("openApiGenerateOdsApiApiProjectV1Client"),
+            tasks.named("openApiGenerateOdsApiApiProjectV0Client")
     )
 }
 
@@ -226,7 +259,8 @@ sourceSets {
             srcDirs = [
                     "src/main/java",
                     "$projectDir/target/generated-sources/openapi-server-projects-info-service/src/main/java",
-                    "$projectDir/target/generated-sources/openapi-client-ods-api-api-project/src/main/java"
+                    "$projectDir/target/generated-sources/openapi-client-ods-api-api-project/src/main/java",
+                    "$projectDir/target/generated-sources/openapi-client-ods-api-api-project-v0/src/main/java"
             ]
         }
         resources {
