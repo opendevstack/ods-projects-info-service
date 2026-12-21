@@ -172,3 +172,12 @@ security:
     allowed-prefixes:
       - "BI-AS-ATLASSIAN"
     allowed-suffixes: ${PROJECT_ROLES_GROUP_ALLOWED_SUFFIXES}
+
+projects-info-service:
+  ods-api-service:
+    service:
+      base-rest-url: ${ODS_API_SERVICE_SERVICE_BASE_REST_URL}
+    params:
+      client_id: ${DEVSTACK_MARKETPLACE_API_CLIENT_ID}
+      client_secret: ${DEVSTACK_MARKETPLACE_API_CLIENT_SECRET}
+      scope: ${ODS_API_SERVICE_SERVICE_PARAMS_SCOPE}
