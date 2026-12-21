@@ -21,7 +21,7 @@ import org.opendevstack.projects_info_service.server.security.GroupValidatorServ
 import org.opendevstack.projects_info_service.server.service.EdpProjectsService;
 import org.opendevstack.projects_info_service.server.service.GraphTokenService;
 import org.opendevstack.projects_info_service.server.service.MocksService;
-import org.opendevstack.projects_info_service.server.service.OpenShiftProjectService;
+import org.opendevstack.projects_info_service.server.service.OdsApiService;
 import org.opendevstack.projects_info_service.server.service.PlatformService;
 
 import java.lang.reflect.Method;
@@ -42,7 +42,7 @@ class ProjectsFacadeTest {
     private AzureGraphClient azureGraphClient;
 
     @Mock
-    private OpenShiftProjectService openShiftProjectService;
+    private OdsApiService odsApiService;
 
     @Mock
     private EdpProjectsService edpProjectsService;
@@ -87,7 +87,7 @@ class ProjectsFacadeTest {
         when(graphTokenService.getGraphToken(accessToken)).thenReturn(graphToken);
         when(azureGraphClient.getUserEmail(graphToken)).thenReturn(userEmail);
         when(azureGraphClient.getUserGroups(graphToken)).thenReturn(azureGroups);
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(edpProjectsService.filterProjects(azureGroups, edpProjectsInfo))
                 .thenReturn(new HashSet<>(edpProjects));
         when(mocksService.getProjectsAndClusters(userEmail)).thenReturn(mockProjects);
@@ -122,7 +122,7 @@ class ProjectsFacadeTest {
         when(graphTokenService.getGraphToken(accessToken)).thenReturn(graphToken);
         when(azureGraphClient.getUserEmail(graphToken)).thenReturn(userEmail);
         when(azureGraphClient.getUserGroups(graphToken)).thenReturn(azureGroups);
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(edpProjectsService.filterProjects(azureGroups, edpProjectsInfo))
                 .thenReturn(new HashSet<>(edpProjects));
         when(mocksService.getProjectsAndClusters(userEmail))
@@ -156,7 +156,7 @@ class ProjectsFacadeTest {
 
         List<ProjectClusterInformation> projectClusters = List.of(openshiftProjectCluster);
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(projectClusters);
+        when(odsApiService.fetchProjects()).thenReturn(projectClusters);
 
         when(platformService.getDisabledPlatforms(projectKey)).thenReturn(disabledPlatforms);
         when(platformService.getPlatforms(projectKey, cluster)).thenReturn(expectedPlatforms);
@@ -192,7 +192,7 @@ class ProjectsFacadeTest {
 
         List<ProjectClusterInformation> projectClusters = List.of(ProjectClusterInformationMother.of());
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(projectClusters);
+        when(odsApiService.fetchProjects()).thenReturn(projectClusters);
 
         // when
         ProjectPlatforms result = projectsFacade.getProjectPlatforms(projectKey);
@@ -212,7 +212,7 @@ class ProjectsFacadeTest {
         var expectedSection = SectionMother.of();
         var expectedSections = List.of(expectedSection);
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(projectClusters);
+        when(odsApiService.fetchProjects()).thenReturn(projectClusters);
         when(mocksService.getDefaultProjectsAndClusters()).thenReturn(Map.of(projectKey, projectInfo));
 
         when(platformService.getDisabledPlatforms(projectKey)).thenReturn(disabledPlatforms);
@@ -250,7 +250,7 @@ class ProjectsFacadeTest {
 
         List<ProjectClusterInformation> projectClusters = List.of(openshiftProjectCluster);
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(projectClusters);
+        when(odsApiService.fetchProjects()).thenReturn(projectClusters);
         when(mocksService.getDefaultProjectsAndClusters()).thenReturn(Map.of(projectKey, projectInfo));
 
         when(platformService.getDisabledPlatforms(projectKey)).thenReturn(disabledPlatforms);
@@ -294,7 +294,7 @@ class ProjectsFacadeTest {
         when(graphTokenService.getGraphToken(accessToken)).thenReturn(graphToken);
         when(azureGraphClient.getUserEmail(graphToken)).thenReturn(userEmail);
         when(azureGraphClient.getUserGroups(graphToken)).thenReturn(azureGroups);
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(edpProjectsService.filterProjects(azureGroups, edpProjectsInfo)).thenReturn(new HashSet<>(edpProjects));
         when(mocksService.getProjectsAndClusters(userEmail)).thenReturn(mockProjects);
 
@@ -330,7 +330,7 @@ class ProjectsFacadeTest {
         when(graphTokenService.getGraphToken(accessToken)).thenReturn(graphToken);
         when(azureGraphClient.getUserEmail(graphToken)).thenReturn(userEmail);
         when(azureGraphClient.getUserGroups(graphToken)).thenReturn(azureGroups);
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(edpProjectsService.filterProjects(azureGroups, edpProjectsInfo)).thenReturn(new HashSet<>(edpProjects));
         when(mocksService.getProjectsAndClusters(userEmail)).thenReturn(mockProjects);
 
@@ -365,7 +365,7 @@ class ProjectsFacadeTest {
         when(graphTokenService.getGraphToken(accessToken)).thenReturn(graphToken);
         when(azureGraphClient.getUserEmail(graphToken)).thenReturn(userEmail);
         when(azureGraphClient.getUserGroups(graphToken)).thenReturn(azureGroups);
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(edpProjectsService.filterProjects(azureGroups, edpProjectsInfo)).thenReturn(new HashSet<>(edpProjects));
         when(mocksService.getProjectsAndClusters(userEmail)).thenReturn(Collections.emptyMap());
 
@@ -398,7 +398,7 @@ class ProjectsFacadeTest {
         when(mocksService.getUserGroups(userEmail)).thenReturn(mockGroups);
 
         // other interactions required by getProjects
-        when(openShiftProjectService.fetchProjects()).thenReturn(Collections.emptyList());
+        when(odsApiService.fetchProjects()).thenReturn(Collections.emptyList());
         when(edpProjectsService.filterProjects(azureGroups, Collections.emptyList())).thenReturn(new HashSet<>());
         when(mocksService.getProjectsAndClusters(userEmail)).thenReturn(Collections.emptyMap());
         when(projectWhitelistYmlClient.fetch()).thenReturn(null);
@@ -416,7 +416,7 @@ class ProjectsFacadeTest {
         var projectKey = "P1";
         var edpProjectsInfo = List.of(new ProjectClusterInformation(projectKey, "")); // Empty cluster
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
 
         // when
         ProjectPlatforms result = projectsFacade.getProjectPlatforms(projectKey);
@@ -435,7 +435,7 @@ class ProjectsFacadeTest {
                 new ProjectClusterInformation(projectKey, "eu")
         );
 
-        when(openShiftProjectService.fetchProjects()).thenReturn(edpProjectsInfo);
+        when(odsApiService.fetchProjects()).thenReturn(edpProjectsInfo);
         when(platformService.getDisabledPlatforms(projectKey)).thenReturn(Collections.emptyList());
 
         // apac fails

@@ -15,7 +15,7 @@ import org.opendevstack.projects_info_service.server.security.GroupValidatorServ
 import org.opendevstack.projects_info_service.server.service.EdpProjectsService;
 import org.opendevstack.projects_info_service.server.service.GraphTokenService;
 import org.opendevstack.projects_info_service.server.service.MocksService;
-import org.opendevstack.projects_info_service.server.service.OpenShiftProjectService;
+import org.opendevstack.projects_info_service.server.service.OdsApiService;
 import org.opendevstack.projects_info_service.server.service.PlatformService;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +33,7 @@ public class ProjectsFacade {
 
     private final AzureGraphClient azureGraphClient;
 
-    private final OpenShiftProjectService openShiftProjectService;
+    private final OdsApiService odsApiService;
 
     private final EdpProjectsService edpProjectsService;
 
@@ -48,7 +48,7 @@ public class ProjectsFacade {
     private final GraphTokenService graphTokenService;
 
     public ProjectsFacade(AzureGraphClient azureGraphClient,
-                          OpenShiftProjectService openShiftProjectService,
+                          OdsApiService odsApiService,
                           EdpProjectsService edpProjectsService,
                           MocksService mocksService,
                           PlatformService platformService,
@@ -56,7 +56,7 @@ public class ProjectsFacade {
                           ProjectWhitelistYmlClient projectWhitelistYmlClient,
                           GraphTokenService graphTokenService) {
         this.azureGraphClient = azureGraphClient;
-        this.openShiftProjectService = openShiftProjectService;
+        this.odsApiService = odsApiService;
         this.edpProjectsService = edpProjectsService;
         this.mocksService = mocksService;
         this.platformService = platformService;
@@ -80,7 +80,7 @@ public class ProjectsFacade {
         groupValidatorService.validate(allUserGroups);
 
         var userEmail = azureGraphClient.getUserEmail(graphToken);
-        var allEdpProjectsInfo = openShiftProjectService.fetchProjects();
+        var allEdpProjectsInfo = odsApiService.fetchProjects();
 
         log.trace("Azure user groups: {}", azureUserGroups);
         log.trace("All edp projects info: {}", allEdpProjectsInfo);
@@ -124,7 +124,7 @@ public class ProjectsFacade {
     }
 
     public ProjectPlatforms getProjectPlatforms(String projectKey) {
-        var allEdpProjectsInfo = openShiftProjectService.fetchProjects();
+        var allEdpProjectsInfo = odsApiService.fetchProjects();
         var mockProjectsAndClusters = mocksService.getDefaultProjectsAndClusters();
 
         var edpProjectsInfo = allEdpProjectsInfo.stream()
