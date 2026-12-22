@@ -105,4 +105,5 @@ class OdsApiTokenServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Azure token endpoint did not return an access token");
     }
+
 }

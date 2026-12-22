@@ -2,6 +2,7 @@ logging:
   level:
     org.springframework: INFO
     org.springframework.web.client: INFO
+    org.springframework.web.HttpLogging: OFF
     com.azure.spring.cloud.autoconfigure: TRACE
     org.opendevstack.projects_info_service.config: TRACE
     org.opendevstack.projects_info_service.server.controllers: TRACE
@@ -181,7 +182,10 @@ projects-info-service:
       NAH: US
   ods-api-service:
     service:
-      base-rest-url: ${ODS_API_SERVICE_SERVICE_BASE_REST_URL}
+      v0:
+        base-rest-url: ${ODS_API_SERVICE_V0_SERVICE_BASE_REST_URL}
+      v1:
+        base-rest-url: ${ODS_API_SERVICE_V1_SERVICE_BASE_REST_URL}
     params:
       client_id: ${DEVSTACK_MARKETPLACE_API_CLIENT_ID}
       client_secret: ${DEVSTACK_MARKETPLACE_API_CLIENT_SECRET}

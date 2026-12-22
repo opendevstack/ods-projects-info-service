@@ -40,7 +40,7 @@ public class OdsApiService {
             OdsClusterMapper odsClusterMapper,
             OdsApiTokenService odsApiTokenService
     ) {
-        this.apiClient = apiClient.setBasePath(configuration.getService().getBaseRestUrl());
+        this.apiClient = apiClient.setBasePath(configuration.getService().getV1().getBaseRestUrl());
         this.projectsApi = projectsApi;
         this.configuration = configuration;
         this.odsClusterMapper = odsClusterMapper;

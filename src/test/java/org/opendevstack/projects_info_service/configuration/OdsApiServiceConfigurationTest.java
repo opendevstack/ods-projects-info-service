@@ -31,7 +31,8 @@ class OdsApiServiceConfigurationTest {
     void givenOdsApiServiceProperties_whenBound_thenExposeServiceAndParams() {
         // given
         var properties = Map.of(
-                "projects-info-service.ods-api-service.service.base-rest-url", "https://ods-api.example",
+                "projects-info-service.ods-api-service.service.v0.base-rest-url", "https://ods-api.example/v0",
+                "projects-info-service.ods-api-service.service.v1.base-rest-url", "https://ods-api.example/v1",
                 "projects-info-service.ods-api-service.params.client_id", "client-id",
                 "projects-info-service.ods-api-service.params.client_secret", "client-secret",
                 "projects-info-service.ods-api-service.params.scope", "api-scope"
@@ -45,7 +46,8 @@ class OdsApiServiceConfigurationTest {
         ).get();
 
         // then
-        assertThat(configuration.getService().getBaseRestUrl()).isEqualTo("https://ods-api.example");
+        assertThat(configuration.getService().getV0().getBaseRestUrl()).isEqualTo("https://ods-api.example/v0");
+        assertThat(configuration.getService().getV1().getBaseRestUrl()).isEqualTo("https://ods-api.example/v1");
         assertThat(configuration.getParams().getClientId()).isEqualTo("client-id");
         assertThat(configuration.getParams().getClientSecret()).isEqualTo("client-secret");
         assertThat(configuration.getParams().getScope()).isEqualTo("api-scope");
