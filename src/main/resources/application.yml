@@ -52,6 +52,8 @@ project:
 
 azure:
   access-token: ${AZURE_ACCESS_TOKEN}
+  token:
+    url: "${AZURE_TOKEN_URL:https://login.microsoftonline.com/${SPRING_CLOUD_AZURE_ACTIVE_DIRECTORY_PROFILE_TENANT_ID}/oauth2/v2.0/token}"
   datahub:
     group-id: ${AZURE_DATA_HUB_GROUP_ID}
   groups:
@@ -174,6 +176,9 @@ security:
     allowed-suffixes: ${PROJECT_ROLES_GROUP_ALLOWED_SUFFIXES}
 
 projects-info-service:
+  cluster-mapping:
+    ods-to-marketplace:
+      NAH: US
   ods-api-service:
     service:
       base-rest-url: ${ODS_API_SERVICE_SERVICE_BASE_REST_URL}

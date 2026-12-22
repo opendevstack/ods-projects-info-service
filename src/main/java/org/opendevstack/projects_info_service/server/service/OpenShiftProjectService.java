@@ -50,7 +50,7 @@ public class OpenShiftProjectService {
             final String url = clusterValues.get("url") + projectApiUrl;
             final HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            log.debug("Setting headers to request: {} for url {}", headers, url);
+            log.debug("Sending project request to {}", url);
 
             try {
                 ResponseEntity<ProjectList> response = restTemplate.exchange(url, HttpMethod.GET, entity, ProjectList.class);

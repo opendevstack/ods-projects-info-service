@@ -1,27 +1,27 @@
 package org.opendevstack.projects_info_service.server.service;
 
-import com.microsoft.aad.msal4j.ClientCredentialFactory;
-import com.microsoft.aad.msal4j.ClientCredentialParameters;
-import com.microsoft.aad.msal4j.ConfidentialClientApplication;
-import com.microsoft.aad.msal4j.IAuthenticationResult;
+import lombok.extern.slf4j.Slf4j;
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.ApiClient;
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.api.ProjectsApi;
+import org.opendevstack.projects_info_service.client.ods_api_service.api_project.model.GetProjectsResponse;
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.model.GetProjectsResponseMetadata;
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.model.ProjectsResponse;
 import org.opendevstack.projects_info_service.configuration.OdsApiServiceConfiguration;
 import org.opendevstack.projects_info_service.server.annotations.CacheableWithFallback;
+import org.opendevstack.projects_info_service.server.mapper.OdsClusterMapper;
 import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.net.MalformedURLException;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
-import java.util.concurrent.ExecutionException;
 
+@Slf4j
 @Service
 public class OdsApiService {
 
@@ -30,18 +30,21 @@ public class OdsApiService {
     private final ApiClient apiClient;
     private final ProjectsApi projectsApi;
     private final OdsApiServiceConfiguration configuration;
-    private final String tenantId;
+    private final OdsClusterMapper odsClusterMapper;
+    private final OdsApiTokenService odsApiTokenService;
 
     public OdsApiService(
             ApiClient apiClient,
             ProjectsApi projectsApi,
             OdsApiServiceConfiguration configuration,
-            @Value("${spring.cloud.azure.active-directory.profile.tenant-id}") String tenantId
+            OdsClusterMapper odsClusterMapper,
+            OdsApiTokenService odsApiTokenService
     ) {
         this.apiClient = apiClient.setBasePath(configuration.getService().getBaseRestUrl());
         this.projectsApi = projectsApi;
         this.configuration = configuration;
-        this.tenantId = tenantId;
+        this.odsClusterMapper = odsClusterMapper;
+        this.odsApiTokenService = odsApiTokenService;
     }
 
     @CacheableWithFallback(
@@ -50,13 +53,14 @@ public class OdsApiService {
             defaultValue = "T(java.util.Collections).emptyList()"
     )
     public List<ProjectClusterInformation> fetchProjects() {
-        apiClient.addDefaultHeader("Authorization", "Bearer " + acquireAccessToken());
+        apiClient.addDefaultHeader("Authorization", "Bearer " + odsApiTokenService.getAccessToken());
 
         var result = new ArrayList<ProjectClusterInformation>();
+        var odsClusters = new LinkedHashSet<String>();
         var page = 0;
 
         while (true) {
-            var response = projectsApi.getProjects(page, PAGE_SIZE);
+            var response = getProjectsPage(page);
             if (response == null) {
                 throw new IllegalStateException("ODS API returned an empty response while fetching projects");
             }
@@ -66,14 +70,17 @@ public class OdsApiService {
 
             var projects = response.getProjects();
             if (projects != null) {
-                projects.stream()
-                        .filter(project -> project != null && StringUtils.hasText(project.getProjectKey()))
-                        .map(this::toProjectClusterInformation)
-                        .forEach(result::add);
+                for (var project : projects) {
+                    if (project != null && StringUtils.hasText(project.getProjectKey())) {
+                        odsClusters.add(project.getLocation());
+                        result.add(toProjectClusterInformation(project));
+                    }
+                }
             }
 
             var metadata = response.getMetadata();
             if (!hasNextPage(metadata, projects, page)) {
+                log.debug("Clusters loaded from ODS: {}", odsClusters);
                 return result;
             }
             if (projects == null || projects.isEmpty()) {
@@ -84,25 +91,14 @@ public class OdsApiService {
         }
     }
 
-    private String acquireAccessToken() {
-        var params = configuration.getParams();
-        var authority = "https://login.microsoftonline.com/" + tenantId;
-
+    private GetProjectsResponse getProjectsPage(int page) {
         try {
-            var application = ConfidentialClientApplication
-                    .builder(params.getClientId(), ClientCredentialFactory.createFromSecret(params.getClientSecret()))
-                    .authority(authority)
-                    .build();
-            var tokenParameters = ClientCredentialParameters.builder(Set.of(params.getScope())).build();
-            IAuthenticationResult authenticationResult = application.acquireToken(tokenParameters).get();
-            return authenticationResult.accessToken();
-        } catch (MalformedURLException e) {
-            throw new IllegalStateException("Invalid authority URL for ODS API token acquisition", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while acquiring ODS API access token", e);
-        } catch (ExecutionException e) {
-            throw new IllegalStateException("Failed to acquire ODS API access token", e);
+            return projectsApi.getProjects(page, PAGE_SIZE);
+        } catch (HttpClientErrorException exception) {
+            if (exception.getStatusCode().value() == HttpStatus.FORBIDDEN.value()) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized", exception);
+            }
+            throw exception;
         }
     }
 
@@ -113,7 +109,7 @@ public class OdsApiService {
 
         return ProjectClusterInformation.builder()
                 .project(project.getProjectKey().toUpperCase(Locale.ROOT))
-                .cluster(project.getLocation())
+                .cluster(odsClusterMapper.toMarketplaceCluster(project.getLocation()))
                 .build();
     }
 

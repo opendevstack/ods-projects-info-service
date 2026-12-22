@@ -1,10 +1,5 @@
 package org.opendevstack.projects_info_service.server.service;
 
-import com.microsoft.aad.msal4j.ClientCredentialFactory;
-import com.microsoft.aad.msal4j.ClientCredentialParameters;
-import com.microsoft.aad.msal4j.ConfidentialClientApplication;
-import com.microsoft.aad.msal4j.IAuthenticationResult;
-import com.microsoft.aad.msal4j.IClientSecret;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,19 +9,22 @@ import org.opendevstack.projects_info_service.client.ods_api_service.api_project
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.model.GetProjectsResponseMetadata;
 import org.opendevstack.projects_info_service.client.ods_api_service.api_project.model.ProjectsResponse;
 import org.opendevstack.projects_info_service.configuration.OdsApiServiceConfiguration;
+import org.opendevstack.projects_info_service.configuration.OdsClusterMappingConfiguration;
+import org.opendevstack.projects_info_service.server.mapper.OdsClusterMapper;
 import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +37,9 @@ class OdsApiServiceTest {
     @Mock
     private ProjectsApi projectsApi;
 
+    @Mock
+    private OdsApiTokenService odsApiTokenService;
+
     private OdsApiService odsApiService;
 
     @BeforeEach
@@ -48,21 +49,25 @@ class OdsApiServiceTest {
         serviceConfiguration.setBaseRestUrl("https://ods-api.example/v1");
         configuration.setService(serviceConfiguration);
 
-        var params = new OdsApiServiceConfiguration.Params();
-        params.setClientId("client-id");
-        params.setClientSecret("client-secret");
-        params.setScope("api://ods-api/.default");
-        configuration.setParams(params);
+        var clusterMappingConfiguration = new OdsClusterMappingConfiguration();
+        clusterMappingConfiguration.setOdsToMarketplace(Map.of("NAH", "US"));
 
         when(apiClient.setBasePath("https://ods-api.example/v1")).thenReturn(apiClient);
-        odsApiService = new OdsApiService(apiClient, projectsApi, configuration, "tenant-id");
+        odsApiService = new OdsApiService(
+                apiClient,
+                projectsApi,
+                configuration,
+                new OdsClusterMapper(clusterMappingConfiguration),
+                odsApiTokenService
+        );
     }
 
     @Test
-    void givenMultipleProjectPages_whenFetchProjects_thenReturnProjectsAndSetAuthorization() throws Exception {
+    void givenMultipleProjectPages_whenFetchProjects_thenReturnProjectsAndSetAuthorization() {
         // given
+        when(odsApiTokenService.getAccessToken()).thenReturn("access-token");
         var firstProject = new ProjectsResponse().projectKey("project-a").location("eu");
-        var secondProject = new ProjectsResponse().projectKey("project-b").location("us");
+        var secondProject = new ProjectsResponse().projectKey("project-b").location("NAH");
         when(projectsApi.getProjects(0, 1000)).thenReturn(new GetProjectsResponse()
                 .projects(List.of(firstProject))
                 .metadata(new GetProjectsResponseMetadata().last(false)));
@@ -70,35 +75,31 @@ class OdsApiServiceTest {
                 .projects(List.of(secondProject))
                 .metadata(new GetProjectsResponseMetadata().last(true)));
 
-        var credential = mock(IClientSecret.class);
-        var builder = mock(ConfidentialClientApplication.Builder.class);
-        var application = mock(ConfidentialClientApplication.class);
-        var authenticationResult = mock(IAuthenticationResult.class);
+        // when
+        var result = odsApiService.fetchProjects();
 
-        try (MockedStatic<ClientCredentialFactory> credentialFactory = mockStatic(ClientCredentialFactory.class);
-             MockedStatic<ConfidentialClientApplication> applicationFactory =
-                     mockStatic(ConfidentialClientApplication.class)) {
-            credentialFactory.when(() -> ClientCredentialFactory.createFromSecret("client-secret"))
-                    .thenReturn(credential);
-            applicationFactory.when(() -> ConfidentialClientApplication.builder("client-id", credential))
-                    .thenReturn(builder);
-            when(builder.authority(anyString())).thenReturn(builder);
-            when(builder.build()).thenReturn(application);
-            when(application.acquireToken(any(ClientCredentialParameters.class)))
-                    .thenReturn(CompletableFuture.completedFuture(authenticationResult));
-            when(authenticationResult.accessToken()).thenReturn("access-token");
+        // then
+        assertThat(result).containsExactly(
+                new ProjectClusterInformation("PROJECT-A", "eu"),
+                new ProjectClusterInformation("PROJECT-B", "US")
+        );
+        var authorizationHeader = ArgumentCaptor.forClass(String.class);
+        verify(projectsApi).getProjects(0, 1000);
+        verify(projectsApi).getProjects(1, 1000);
+        verify(apiClient).addDefaultHeader(eq("Authorization"), authorizationHeader.capture());
+        assertThat(authorizationHeader.getValue()).startsWith("Bearer ");
+    }
 
-            // when
-            var result = odsApiService.fetchProjects();
+    @Test
+    void givenForbiddenResponseFromOds_whenFetchProjects_thenThrowUnauthorizedResponseStatus() {
+        // given
+        when(odsApiTokenService.getAccessToken()).thenReturn("access-token");
+        when(projectsApi.getProjects(0, 1000)).thenThrow(new HttpClientErrorException(HttpStatus.FORBIDDEN));
 
-            // then
-            assertThat(result).containsExactly(
-                    new ProjectClusterInformation("PROJECT-A", "eu"),
-                    new ProjectClusterInformation("PROJECT-B", "us")
-            );
-            verify(projectsApi).getProjects(0, 1000);
-            verify(projectsApi).getProjects(1, 1000);
-            verify(apiClient).addDefaultHeader("Authorization", "Bearer access-token");
-        }
+        // when
+        var exception = assertThrows(ResponseStatusException.class, () -> odsApiService.fetchProjects());
+
+        // then
+        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }

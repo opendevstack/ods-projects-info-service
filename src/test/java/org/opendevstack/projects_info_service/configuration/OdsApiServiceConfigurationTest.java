@@ -12,6 +12,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OdsApiServiceConfigurationTest {
 
     @Test
+    void givenOdsClusterMappingProperties_whenBound_thenExposeMappings() {
+        // given
+        var properties = Map.of("projects-info-service.cluster-mapping.ods-to-marketplace.NAH", "US");
+        var binder = new Binder(new MapConfigurationPropertySource(properties));
+
+        // when
+        var configuration = binder.bind(
+                "projects-info-service.cluster-mapping",
+                Bindable.of(OdsClusterMappingConfiguration.class)
+        ).get();
+
+        // then
+        assertThat(configuration.getOdsToMarketplace()).containsEntry("NAH", "US");
+    }
+
+    @Test
     void givenOdsApiServiceProperties_whenBound_thenExposeServiceAndParams() {
         // given
         var properties = Map.of(

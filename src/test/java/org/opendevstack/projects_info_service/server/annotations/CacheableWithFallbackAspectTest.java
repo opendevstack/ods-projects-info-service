@@ -12,6 +12,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.interceptor.SimpleKey;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -220,6 +222,29 @@ class CacheableWithFallbackAspectTest {
 
         // then
         assertThat(result).isEqualTo(defaultValue);
+    }
+
+    @Test
+    void givenResponseStatusException_whenCacheWithFallback_thenRethrowIt() throws Throwable {
+        // given
+        String primary = "primaryCache";
+        String fallback = "fallbackCache";
+        String defaultValue = "";
+        String signatureName = "pjp-signature-name";
+        var responseStatusException = new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
+
+        ProceedingJoinPoint pjp = initializeProceedingJoinPoint(signatureName);
+        CacheableWithFallback cacheableWithFallback = initializeCacheableWithFallback(primary, fallback, defaultValue);
+
+        when(pjp.proceed()).thenThrow(responseStatusException);
+
+        // when / then
+        var exception = assertThrows(
+                ResponseStatusException.class,
+                () -> cacheableWithFallbackAspect.cacheWithFallback(pjp, cacheableWithFallback)
+        );
+
+        assertThat(exception).isSameAs(responseStatusException);
     }
 
     private void initializeCache(String cacheName, Object cacheResult) {
