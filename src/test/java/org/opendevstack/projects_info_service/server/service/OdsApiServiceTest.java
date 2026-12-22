@@ -25,6 +25,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -40,6 +42,8 @@ class OdsApiServiceTest {
     @Mock
     private OdsApiTokenService odsApiTokenService;
 
+    private OdsClusterMapper odsClusterMapper;
+
     private OdsApiService odsApiService;
 
     @BeforeEach
@@ -52,14 +56,15 @@ class OdsApiServiceTest {
         configuration.setService(serviceConfiguration);
 
         var clusterMappingConfiguration = new OdsClusterMappingConfiguration();
-        clusterMappingConfiguration.setOdsToMarketplace(Map.of("NAH", "US"));
+        clusterMappingConfiguration.setOdsToMarketplace(Map.of("nah", "us"));
+        odsClusterMapper = spy(new OdsClusterMapper(clusterMappingConfiguration));
 
         when(apiClient.setBasePath("https://ods-api.example/v1")).thenReturn(apiClient);
         odsApiService = new OdsApiService(
                 apiClient,
                 projectsApi,
                 configuration,
-                new OdsClusterMapper(clusterMappingConfiguration),
+                odsClusterMapper,
                 odsApiTokenService
         );
     }
@@ -69,7 +74,7 @@ class OdsApiServiceTest {
         // given
         when(odsApiTokenService.getAccessToken()).thenReturn("access-token");
         var firstProject = new ProjectsResponse().projectKey("project-a").location("eu");
-        var secondProject = new ProjectsResponse().projectKey("project-b").location("NAH");
+        var secondProject = new ProjectsResponse().projectKey("project-b").location("nah");
         when(projectsApi.getProjects(0, 1000)).thenReturn(new GetProjectsResponse()
                 .projects(List.of(firstProject))
                 .metadata(new GetProjectsResponseMetadata().last(false)));
@@ -83,8 +88,10 @@ class OdsApiServiceTest {
         // then
         assertThat(result).containsExactly(
                 new ProjectClusterInformation("PROJECT-A", "eu"),
-                new ProjectClusterInformation("PROJECT-B", "US")
+                new ProjectClusterInformation("PROJECT-B", "us")
         );
+        verify(odsClusterMapper, times(2)).toMarketplaceCluster("eu");
+        verify(odsClusterMapper, times(2)).toMarketplaceCluster("nah");
         var authorizationHeader = ArgumentCaptor.forClass(String.class);
         verify(projectsApi).getProjects(0, 1000);
         verify(projectsApi).getProjects(1, 1000);

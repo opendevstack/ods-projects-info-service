@@ -179,7 +179,7 @@ security:
 projects-info-service:
   cluster-mapping:
     ods-to-marketplace:
-      NAH: US
+      nah: us
   ods-api-service:
     service:
       v0:

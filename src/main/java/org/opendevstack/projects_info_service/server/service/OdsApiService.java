@@ -72,7 +72,8 @@ public class OdsApiService {
             if (projects != null) {
                 for (var project : projects) {
                     if (project != null && StringUtils.hasText(project.getProjectKey())) {
-                        odsClusters.add(project.getLocation());
+                        // Mind that it can come a "null" location from ODS API, so take that into account, and do not get crazy about it :)
+                        odsClusters.add(odsClusterMapper.toMarketplaceCluster(project.getLocation()));
                         result.add(toProjectClusterInformation(project));
                     }
                 }
