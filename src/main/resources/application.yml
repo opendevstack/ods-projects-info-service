@@ -182,10 +182,7 @@ projects-info-service:
       nah: us
   ods-api-service:
     service:
-      v0:
-        base-rest-url: ${ODS_API_SERVICE_V0_SERVICE_BASE_REST_URL}
-      v1:
-        base-rest-url: ${ODS_API_SERVICE_V1_SERVICE_BASE_REST_URL}
+      base-rest-url: ${ODS_API_SERVICE_BASE_REST_URL}
     params:
       client_id: ${DEVSTACK_MARKETPLACE_API_CLIENT_ID}
       client_secret: ${DEVSTACK_MARKETPLACE_API_CLIENT_SECRET}

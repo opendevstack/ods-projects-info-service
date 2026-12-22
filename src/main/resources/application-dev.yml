@@ -9,4 +9,5 @@ logging:
     org.opendevstack.projects_info_service.server.service: DEBUG
     org.opendevstack.projects_info_service.server.annotations: DEBUG
     org.opendevstack.projects_info_service.server: DEBUG
+    org.opendevstack.projects_info_service.server.service.OdsApiService: TRACE
 

@@ -50,9 +50,7 @@ class OdsApiServiceTest {
     void setUp() {
         var configuration = new OdsApiServiceConfiguration();
         var serviceConfiguration = new OdsApiServiceConfiguration.Service();
-        var serviceV1Configuration = new OdsApiServiceConfiguration.ServiceVersion();
-        serviceV1Configuration.setBaseRestUrl("https://ods-api.example/v1");
-        serviceConfiguration.setV1(serviceV1Configuration);
+        serviceConfiguration.setBaseRestUrl("https://ods-api.example/v1");
         configuration.setService(serviceConfiguration);
 
         var clusterMappingConfiguration = new OdsClusterMappingConfiguration();

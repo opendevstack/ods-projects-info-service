@@ -16,13 +16,6 @@ public class OdsApiServiceConfiguration {
     @Getter
     @Setter
     public static class Service {
-        private ServiceVersion v0;
-        private ServiceVersion v1;
-    }
-
-    @Getter
-    @Setter
-    public static class ServiceVersion {
         private String baseRestUrl;
     }
 

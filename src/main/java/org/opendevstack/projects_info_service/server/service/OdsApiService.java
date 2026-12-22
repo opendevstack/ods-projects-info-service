@@ -40,7 +40,7 @@ public class OdsApiService {
             OdsClusterMapper odsClusterMapper,
             OdsApiTokenService odsApiTokenService
     ) {
-        this.apiClient = apiClient.setBasePath(configuration.getService().getV1().getBaseRestUrl());
+        this.apiClient = apiClient.setBasePath(configuration.getService().getBaseRestUrl());
         this.projectsApi = projectsApi;
         this.configuration = configuration;
         this.odsClusterMapper = odsClusterMapper;
@@ -68,9 +68,13 @@ public class OdsApiService {
                 throw new IllegalStateException("ODS API returned an error while fetching projects");
             }
 
+            log.trace("Processing ODS API response page {}: {}", page, response);
+
             var projects = response.getProjects();
             if (projects != null) {
                 for (var project : projects) {
+                    log.debug("Processing project: {}", project);
+
                     if (project != null && StringUtils.hasText(project.getProjectKey())) {
                         // Mind that it can come a "null" location from ODS API, so take that into account, and do not get crazy about it :)
                         odsClusters.add(odsClusterMapper.toMarketplaceCluster(project.getLocation()));
