@@ -1,7 +1,7 @@
 logging:
   level:
     org.springframework: DEBUG
-    org.springframework.web.client: TRACE
+    org.springframework.web.client: INFO
     com.azure.spring.cloud.autoconfigure: DEBUG
     org.opendevstack.projects_info_service.config: DEBUG
     org.opendevstack.projects_info_service.server.controllers: DEBUG

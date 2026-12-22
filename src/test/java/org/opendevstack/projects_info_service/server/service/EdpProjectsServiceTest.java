@@ -2,7 +2,7 @@ package org.opendevstack.projects_info_service.server.service;
 
 import org.opendevstack.projects_info_service.configuration.ProjectFilterConfiguration;
 import org.opendevstack.projects_info_service.server.dto.ProjectInfo;
-import org.opendevstack.projects_info_service.server.model.OpenshiftProjectCluster;
+import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -34,12 +34,12 @@ class EdpProjectsServiceTest {
                 "MY-PROJECT-PREFIX-OTHERPROJECT-OTHERGROUP",
                 "UNRELATED-GROUP"
         );
-        List<OpenshiftProjectCluster> openshiftProjectClusters = List.of(
-                new OpenshiftProjectCluster("edpc","eu_dev"),
-                new OpenshiftProjectCluster("devstack","us_test"));
+        List<ProjectClusterInformation> projectClusterInformations = List.of(
+                new ProjectClusterInformation("edpc","eu_dev"),
+                new ProjectClusterInformation("devstack","us_test"));
 
         // when
-        Set<ProjectInfo> filteredProjects = edpProjectsService.filterProjects(azureGroups, openshiftProjectClusters);
+        Set<ProjectInfo> filteredProjects = edpProjectsService.filterProjects(azureGroups, projectClusterInformations);
 
         // then
         assertThat(filteredProjects).hasSize(2);
@@ -62,14 +62,14 @@ class EdpProjectsServiceTest {
                 "MY-PROJECT-PREFIX-OTHERPROJECT-OTHERGROUP",
                 "UNRELATED-GROUP"
         );
-        List<OpenshiftProjectCluster> openshiftProjectClusters = List.of(
-                new OpenshiftProjectCluster("edpc", "eu_dev"),
-                new OpenshiftProjectCluster("devstack", "us_test"),
-                new OpenshiftProjectCluster("ignored", "us_test")
+        List<ProjectClusterInformation> projectClusterInformations = List.of(
+                new ProjectClusterInformation("edpc", "eu_dev"),
+                new ProjectClusterInformation("devstack", "us_test"),
+                new ProjectClusterInformation("ignored", "us_test")
         );
 
         // when
-        Set<ProjectInfo> filteredProjects = service.filterProjects(azureGroups, openshiftProjectClusters);
+        Set<ProjectInfo> filteredProjects = service.filterProjects(azureGroups, projectClusterInformations);
 
         // then
         assertThat(filteredProjects)

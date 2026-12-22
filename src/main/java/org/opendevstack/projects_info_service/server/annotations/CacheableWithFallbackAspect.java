@@ -16,6 +16,7 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.reflect.Method;
 
@@ -154,6 +155,8 @@ public class CacheableWithFallbackAspect {
             log.debug("Calling real method: {}", pjp.getSignature().getName());
 
             pjpResult = pjp.proceed(); // call the actual method
+        } catch (ResponseStatusException exception) {
+            throw exception;
         } catch (Throwable throwable) {
             log.error("There were an error calling real method: {}", pjp.getSignature().getName(), throwable);
         }

@@ -2,7 +2,7 @@ package org.opendevstack.projects_info_service.server.service;
 
 import org.opendevstack.projects_info_service.configuration.OpenshiftClusterConfiguration;
 import org.opendevstack.projects_info_service.server.annotations.CacheableWithFallback;
-import org.opendevstack.projects_info_service.server.model.OpenshiftProjectCluster;
+import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
 import org.opendevstack.projects_info_service.server.model.ProjectList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,8 +37,8 @@ public class OpenShiftProjectService {
     }
 
     @CacheableWithFallback(primary = "openshiftProjects", fallback = "openshiftProjects-fallback", defaultValue = "T(java.util.Collections).emptyList()")
-    public List<OpenshiftProjectCluster> fetchProjects() {
-        final List<OpenshiftProjectCluster> result = new ArrayList<>();
+    public List<ProjectClusterInformation> fetchProjects() {
+        final List<ProjectClusterInformation> result = new ArrayList<>();
 
         openshiftClusterConfig.getClustersWithoutDisabled().forEach((cluster, clusterValues) -> {
             log.debug("Fetching projects for cluster: {}", cluster);
@@ -50,7 +50,7 @@ public class OpenShiftProjectService {
             final String url = clusterValues.get("url") + projectApiUrl;
             final HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            log.debug("Setting headers to request: {} for url {}", headers, url);
+            log.debug("Sending project request to {}", url);
 
             try {
                 ResponseEntity<ProjectList> response = restTemplate.exchange(url, HttpMethod.GET, entity, ProjectList.class);
@@ -62,13 +62,13 @@ public class OpenShiftProjectService {
                             .map(project -> project.getMetadata().getName())
                             .collect(Collectors.joining(", ")));
 
-                    List<OpenshiftProjectCluster> clusterProjects = body.getItems().stream()
+                    List<ProjectClusterInformation> clusterProjects = body.getItems().stream()
                             .filter(project -> project.getMetadata() != null)
                             .map(project -> project.getMetadata().getName())
                             .filter(projectName -> projectName.endsWith("-cd"))
                             .map(projectName -> projectName.replace("-cd", ""))
                             .map(String::toUpperCase)
-                            .map(projectName -> OpenshiftProjectCluster.builder()
+                            .map(projectName -> ProjectClusterInformation.builder()
                                     .project(projectName)
                                     .cluster(cluster)
                                     .build())

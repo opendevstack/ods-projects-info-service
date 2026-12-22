@@ -8,7 +8,7 @@ import lombok.*;
 @Builder
 @EqualsAndHashCode
 @ToString
-public class OpenshiftProjectCluster {
+public class ProjectClusterInformation {
     String project;
     String cluster;
 }

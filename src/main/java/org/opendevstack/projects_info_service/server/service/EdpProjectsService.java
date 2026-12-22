@@ -1,7 +1,7 @@
 package org.opendevstack.projects_info_service.server.service;
 
 import org.opendevstack.projects_info_service.configuration.ProjectFilterConfiguration;
-import org.opendevstack.projects_info_service.server.model.OpenshiftProjectCluster;
+import org.opendevstack.projects_info_service.server.model.ProjectClusterInformation;
 import org.opendevstack.projects_info_service.server.dto.ProjectInfo;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ public class EdpProjectsService {
 
     private ProjectFilterConfiguration projectFilterConfiguration;
 
-    public Set<ProjectInfo> filterProjects(Set<String> azureGroups, List<OpenshiftProjectCluster> edpProjects) {
+    public Set<ProjectInfo> filterProjects(Set<String> azureGroups, List<ProjectClusterInformation> edpProjects) {
         log.debug("Azure groups. Size: {}", azureGroups.size());
         log.debug("All EDP projects. Size: {}", edpProjects.size());
 
