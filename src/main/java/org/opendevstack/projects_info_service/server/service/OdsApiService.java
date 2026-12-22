@@ -61,38 +61,56 @@ public class OdsApiService {
 
         while (true) {
             var response = getProjectsPage(page);
-            if (response == null) {
-                throw new IllegalStateException("ODS API returned an empty response while fetching projects");
-            }
-            if (StringUtils.hasText(response.getError())) {
-                throw new IllegalStateException("ODS API returned an error while fetching projects");
-            }
+            validateResponse(response);
 
             log.trace("Processing ODS API response page {}: {}", page, response);
 
             var projects = response.getProjects();
-            if (projects != null) {
-                for (var project : projects) {
-                    log.debug("Processing project: {}", project);
-
-                    if (project != null && StringUtils.hasText(project.getProjectKey())) {
-                        var projectInformation = toProjectClusterInformation(project);
-                        odsClusters.add(projectInformation.getCluster());
-                        result.add(projectInformation);
-                    }
-                }
-            }
+            addProjects(projects, result, odsClusters);
 
             var metadata = response.getMetadata();
             if (!hasNextPage(metadata, projects, page)) {
                 log.debug("Clusters loaded from ODS: {}", odsClusters);
                 return result;
             }
-            if (projects == null || projects.isEmpty()) {
-                throw new IllegalStateException("ODS API returned an empty page before the final project page");
-            }
+            validatePageHasProjects(projects);
 
             page++;
+        }
+    }
+
+    private void validateResponse(GetProjectsResponse response) {
+        if (response == null) {
+            throw new IllegalStateException("ODS API returned an empty response while fetching projects");
+        }
+        if (StringUtils.hasText(response.getError())) {
+            throw new IllegalStateException("ODS API returned an error while fetching projects");
+        }
+    }
+
+    private void addProjects(
+            List<ProjectsResponse> projects,
+            List<ProjectClusterInformation> result,
+            LinkedHashSet<String> odsClusters
+    ) {
+        if (projects == null) {
+            return;
+        }
+
+        for (var project : projects) {
+            log.debug("Processing project: {}", project);
+
+            if (project != null && StringUtils.hasText(project.getProjectKey())) {
+                var projectInformation = toProjectClusterInformation(project);
+                odsClusters.add(projectInformation.getCluster());
+                result.add(projectInformation);
+            }
+        }
+    }
+
+    private void validatePageHasProjects(List<ProjectsResponse> projects) {
+        if (projects == null || projects.isEmpty()) {
+            throw new IllegalStateException("ODS API returned an empty page before the final project page");
         }
     }
 

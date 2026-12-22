@@ -56,7 +56,7 @@ class CacheableWithFallbackAspectTest {
     void givenAProceedingJoinPoint_andNoArgsMethod_whenGenerateKey_thenReturnGeneratorGeneratedKey() {
         // given
         var signatureName = "pjp-signature-name";
-        Object[] args = new Object[]{"arg1", 2, 3.0};
+        Object[] args = {"arg1", 2, 3.0};
         var expectedKey = new SimpleKey(args);
 
         ProceedingJoinPoint pjp = Mockito.mock(ProceedingJoinPoint.class);
