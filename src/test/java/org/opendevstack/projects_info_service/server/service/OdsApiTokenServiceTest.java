@@ -106,4 +106,36 @@ class OdsApiTokenServiceTest {
                 .hasMessage("Azure token endpoint did not return an access token");
     }
 
+    @Test
+    void givenNonSuccessfulTokenResponse_whenGetAccessToken_thenThrow() {
+        // given
+        var tokenResponse = new AzureTokenResponse();
+        tokenResponse.setAccessToken("access-token");
+        when(restTemplate.postForEntity(
+                eq(TOKEN_URL),
+                any(HttpEntity.class),
+                eq(AzureTokenResponse.class)
+        )).thenReturn(new ResponseEntity<>(tokenResponse, HttpStatus.BAD_REQUEST));
+
+        // when / then
+        assertThatThrownBy(() -> odsApiTokenService.getAccessToken())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Azure token endpoint did not return an access token");
+    }
+
+    @Test
+    void givenNullTokenResponseBody_whenGetAccessToken_thenThrow() {
+        // given
+        when(restTemplate.postForEntity(
+                eq(TOKEN_URL),
+                any(HttpEntity.class),
+                eq(AzureTokenResponse.class)
+        )).thenReturn(new ResponseEntity<>(null, HttpStatus.OK));
+
+        // when / then
+        assertThatThrownBy(() -> odsApiTokenService.getAccessToken())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Azure token endpoint did not return an access token");
+    }
+
 }

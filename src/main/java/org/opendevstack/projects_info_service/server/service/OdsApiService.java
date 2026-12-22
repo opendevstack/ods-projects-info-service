@@ -76,9 +76,9 @@ public class OdsApiService {
                     log.debug("Processing project: {}", project);
 
                     if (project != null && StringUtils.hasText(project.getProjectKey())) {
-                        // Mind that it can come a "null" location from ODS API, so take that into account, and do not get crazy about it :)
-                        odsClusters.add(odsClusterMapper.toMarketplaceCluster(project.getLocation()));
-                        result.add(toProjectClusterInformation(project));
+                        var projectInformation = toProjectClusterInformation(project);
+                        odsClusters.add(projectInformation.getCluster());
+                        result.add(projectInformation);
                     }
                 }
             }
@@ -108,8 +108,13 @@ public class OdsApiService {
     }
 
     private ProjectClusterInformation toProjectClusterInformation(ProjectsResponse project) {
+        // Mind that ODS API can return a "null" location, so don't get mad if you see it.
         if (!StringUtils.hasText(project.getLocation())) {
             throw new IllegalStateException("ODS API project is missing its location");
+        }
+
+        if (!StringUtils.hasText(project.getProjectKey())) {
+            throw new IllegalStateException("ODS API project is missing its project key");
         }
 
         return ProjectClusterInformation.builder()
